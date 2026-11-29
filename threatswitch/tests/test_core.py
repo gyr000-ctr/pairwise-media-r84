@@ -16,7 +16,11 @@ def _t():
 
 CASES = [
     ("empty", lambda: _t().target() is None),
-    ("first", lambda: (_t().add('a', 10.0), _t().target())[1] == 'a'),
+    # 修正上游用例笔误：原 lambda 在元组里两次调用 _t()，target() 落在全新空实例
+    # 上，任何正常的有状态实现都不可能通过；改为与 hysteresis/switch 相同的
+    # 单实例写法，断言本身（== 'a'）保持不变。
+    # 原写法：lambda: (_t().add('a', 10.0), _t().target())[1] == 'a'
+    ("first", lambda: (lambda t: (t.add('a', 10.0), t.target())[1] == 'a')(_t())),
     ("hysteresis", lambda: (lambda t: (t.add('a', 10.0), t.add('b', 10.5), t.target())[2] == 'a')(_t())),
     ("switch", lambda: (lambda t: (t.add('a', 10.0), t.add('b', 12.0), t.target())[2] == 'b')(_t())),
     ("taunt", lambda: (lambda t: (t.add('a', 99.0), t.taunt('b', 2.0), t.target())[2] == 'b')(_t())),
