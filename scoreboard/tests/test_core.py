@@ -15,7 +15,7 @@ def _s():
     return scoreboard.Scoreboard()
 
 CASES = [
-    ("update", lambda: (_s().update('a', 10.0), _s().rank('a'))[1] == 1),
+    ("update", lambda: (lambda s: (s.update('a', 10.0), s.rank('a'))[1] == 1)(_s())),
     ("two", lambda: (lambda s: (s.update('a', 10.0), s.update('b', 20.0), s.rank('b'))[2] == 1)(_s())),
     ("tie", lambda: (lambda s: (s.update('a', 10.0), s.update('b', 10.0), s.rank('b'))[2] == 1)(_s())),
     ("stable", lambda: (lambda s: (s.update('b', 10.0), s.update('a', 10.0), s.top(2)[0])[2] == 'a')(_s())),
@@ -29,7 +29,7 @@ CASES = [
     ("rank_type", lambda: (lambda s: (s.update('a', 1.0), isinstance(s.rank('a'), int))[1])(_s())),
     ("negative", lambda: isinstance(_s().update('a', -5.0), float)),
     ("empty_top", lambda: _s().top(3) == []),
-    ("tie_count", lambda: (lambda s: (s.update('a', 1.0), s.update('b', 1.0), len(s.top(2)))[2]) == 2),
+    ("tie_count", lambda: (lambda s: (s.update('a', 1.0), s.update('b', 1.0), len(s.top(2)))[2])(_s()) == 2),
 ]
 
 
